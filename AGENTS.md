@@ -43,6 +43,24 @@ cmake --build build
 ./build/EllAlgo --help
 ```
 
+### xmake (alternative build system)
+
+`xmake.lua` mirrors the CMake targets and is the build used by the `Test w/ XMake` CI job.
+
+```bash
+xmake f -m release -y                  # configure
+xmake -y                              # build tests + standalone
+xmake test -v                         # run the doctest suite
+xmake f -m release -y --benchmarks=y  # build every bench/BM_*.cpp
+xmake build header_check              # compile each public header in isolation
+xmake f -m release -y --docs=y
+xmake run docs                        # Doxygen -> build/doxygen/html
+xmake install -o staging              # install headers, library, CMake package files
+```
+
+Useful xmake options: `--tests=n`, `--benchmarks=y`, `--standalone=n`,
+`--docs=y`, `--native=y` (host CPU tuning; off by default).
+
 ### Code Formatting
 ```bash
 # Requires clang-format
@@ -59,6 +77,7 @@ cmake --build build --target GenerateDocs
 - Code coverage: `-DELLALGO_ENABLE_COVERAGE=1` (adds a `coverage` gcovr target on GCC/Clang)
 - clang-tidy: `-DELLALGO_ENABLE_CLANG_TIDY=ON` then `cmake --build build --target clang-tidy`
 - Benchmarks: `-DELLALGO_BUILD_BENCHMARKS=ON`
+- xmake equivalents: `xmake f -m coverage`, `xmake f --benchmarks=y`, `xmake f --docs=y`
 
 ## Code Style Guidelines
 

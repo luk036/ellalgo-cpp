@@ -1,6 +1,7 @@
 [![MacOS Build Status](https://github.com/luk036/ellalgo-cpp/workflows/MacOS/badge.svg)](https://github.com/luk036/ellalgo-cpp/actions)
 [![Windows Build Status](https://github.com/luk036/ellalgo-cpp/workflows/Windows/badge.svg)](https://github.com/luk036/ellalgo-cpp/actions)
 [![Ubuntu Build Status](https://github.com/luk036/ellalgo-cpp/workflows/Ubuntu/badge.svg)](https://github.com/luk036/ellalgo-cpp/actions)
+[![XMake Build Status](https://github.com/luk036/ellalgo-cpp/workflows/Test%20w%2F%20XMake/badge.svg)](https://github.com/luk036/ellalgo-cpp/actions)
 [![Install Status](https://github.com/luk036/ellalgo-cpp/workflows/Install/badge.svg)](https://github.com/luk036/ellalgo-cpp/actions)
 [![codecov](https://codecov.io/gh/luk036/ellalgo-cpp/branch/master/graph/badge.svg)](https://codecov.io/gh/luk036/ellalgo-cpp)
 
@@ -53,6 +54,31 @@ Feel free to replace the License with one suited for your project.
 
 A single `CMakeLists.txt` at the project root defines the library, tests, standalone executable and optional targets.
 During development it is usually convenient to [build everything at once](#build-everything-at-once).
+
+An equivalent `xmake.lua` is provided for the [xmake](https://xmake.io) build system.
+Its options mirror the CMake switches.
+
+### Build with xmake
+
+```bash
+xmake f -m release -y                  # configure
+xmake -y                              # build tests + standalone
+xmake test -v                         # run the doctest suite
+
+# optional targets
+xmake f -m release -y --benchmarks=y  # build every bench/BM_*.cpp
+xmake f -m release -y --docs=y
+xmake run docs                        # generate build/doxygen/html
+
+# compile every public header in isolation (catches missing includes)
+xmake build header_check
+
+# install headers + library (CMake package files included)
+xmake install -o staging
+```
+
+`--native=y` enables `-march=native` / `/arch:AVX2` for release builds; it is off
+by default so that artifacts stay portable.
 
 ### Build and run the standalone target
 

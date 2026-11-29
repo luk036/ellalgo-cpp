@@ -7,8 +7,7 @@
  * for demonstration purposes.
  */
 
-#ifndef CONJUGATE_GRADIENT_HPP
-#define CONJUGATE_GRADIENT_HPP
+#pragma once
 
 #include <cmath>
 #include <stdexcept>
@@ -216,7 +215,7 @@ class Matrix0 {
      *
      * @return Number of columns
      */
-    size_t cols() const { return data[0].size(); }
+    size_t cols() const { return data.empty() ? 0 : data[0].size(); }
 
     /**
      * @brief Multiply the matrix by a vector
@@ -237,6 +236,55 @@ class Matrix0 {
   private:
     std::vector<std::vector<double>> data;
 };
+
+namespace ellalgo {
+    namespace detail {
+
+        /**
+         * @brief Shared conjugate-gradient iteration loop.
+         *
+         * The public solvers differ only in how they form the matrix-vector product,
+         * so the iteration itself lives here. `matvec` must return a vector for a
+         * given vector; the input matrix is assumed to be symmetric positive-definite,
+         * so no breakdown handling is required.
+         *
+         * @param[in] b        Right-hand side
+         * @param[in] x_vector Initial guess
+         * @param[in] tol      Residual-norm stopping tolerance
+         * @param[in] max_iter Maximum iteration count
+         * @param[in] matvec   Matrix-vector product callable
+         * @return The solution vector
+         * @throws ConvergenceError if the method does not converge within `max_iter`
+         */
+        template <typename Vector, typename MatVec>
+        inline auto conjugate_gradient_impl(const Vector& b, Vector x_vector, double tol,
+                                            int max_iter, MatVec&& matvec) -> Vector {
+            Vector residual = b - matvec(x_vector);
+            Vector director = residual;
+            double r_norm_sq = residual.dot(residual);
+
+            for (int i = 0; i < max_iter; ++i) {
+                Vector Ap = matvec(director);
+                double alpha = r_norm_sq / director.dot(Ap);
+                x_vector += alpha * director;
+                residual -= alpha * Ap;
+                double r_norm_sq_new = residual.dot(residual);
+
+                if (std::sqrt(r_norm_sq_new) < tol) {
+                    return x_vector;
+                }
+
+                double beta = r_norm_sq_new / r_norm_sq;
+                director = residual + beta * director;
+                r_norm_sq = r_norm_sq_new;
+            }
+
+            throw ConvergenceError("Conjugate Gradient did not converge after "
+                                   + std::to_string(max_iter) + " iterations");
+        }
+
+    }  // namespace detail
+}  // namespace ellalgo
 
 /**
  * @brief Solve Ax = b using the conjugate gradient method.
@@ -282,41 +330,17 @@ class Matrix0 {
  * @param tol The tolerance for the residual norm, used as the stopping criterion.
  * @param max_iter The maximum number of iterations to perform.
  * @return The solution vector.
- * @throws std::runtime_error if the conjugate gradient method does not converge after the maximum
+ * @throws ConvergenceError if the conjugate gradient method does not converge after the maximum
  * number of iterations.
  */
 template <typename Matrix0, typename Vector0>
 inline Vector0 conjugate_gradient(const Matrix0& A, const Vector0& b, const Vector0* x0 = nullptr,
                                   double tol = 1e-5, int max_iter = 1000) {
-    size_t ndim = b.size();
-    Vector0 x_vector = x0 ? *x0 : Vector0(ndim);
-
-    Vector0 residual = b - A.dot(x_vector);
-    Vector0 director = residual;
-    double r_norm_sq = residual.dot(residual);
-
-    for (int i = 0; i < max_iter; ++i) {
-        Vector0 Ap = A.dot(director);
-        double alpha = r_norm_sq / director.dot(Ap);
-        x_vector += alpha * director;
-        residual -= alpha * Ap;
-        double r_norm_sq_new = residual.dot(residual);
-
-        if (std::sqrt(r_norm_sq_new) < tol) {
-            return x_vector;
-        }
-
-        double beta = r_norm_sq_new / r_norm_sq;
-        director = residual + beta * director;
-        r_norm_sq = r_norm_sq_new;
-    }
-
-    throw ConvergenceError("Conjugate Gradient did not converge after " + std::to_string(max_iter)
-                           + " iterations");
+    Vector0 x_vector = x0 ? *x0 : Vector0(b.size());
+    return ellalgo::detail::conjugate_gradient_impl(b, std::move(x_vector), tol, max_iter,
+                                                    [&A](const Vector0& v) { return A.dot(v); });
 }
 
 #if defined(__GNUC__) && !defined(__clang__)
 #    pragma GCC diagnostic pop
 #endif
-
-#endif  // CONJUGATE_GRADIENT_HPP

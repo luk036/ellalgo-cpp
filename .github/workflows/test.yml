@@ -1,7 +1,10 @@
 name: Test w/ XMake
 
 on:
-  - push
+  push:
+    branches: [master, main, dev]
+  pull_request:
+    branches: [master, main, dev]
 
 jobs:
   build:
@@ -13,13 +16,15 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     steps:
-      - uses: actions/checkout@v1
-      - uses: xmake-io/github-action-setup-xmake@master
+      - uses: actions/checkout@v4
+      - uses: xmake-io/github-action-setup-xmake@v1.2.5
         with:
           xmake-version: ${{ matrix.version }}
+      - name: Configure
+        run: xmake f -m release -y --benchmarks=y
+      - name: Build
+        run: xmake -y
+      - name: Header self-containment
+        run: xmake build header_check
       - name: Run tests
-        run: |
-          xmake --version
-          xmake f -m release -y
-          xmake
-          xmake run test_ellalgo
+        run: xmake test -v

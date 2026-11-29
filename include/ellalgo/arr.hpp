@@ -41,21 +41,39 @@ class Arr {
     explicit Arr(std::vector<double> v) : _data(std::move(v)), _rows(_data.size()) {}
 
     /// @brief 1D element access (mutable)
-    double& operator()(size_t i) { return _data[i]; }
+    double& operator()(size_t i) {
+        assert(i < _data.size());
+        return _data[i];
+    }
     /// @brief 1D element access (const)
-    const double& operator()(size_t i) const { return _data[i]; }
+    const double& operator()(size_t i) const {
+        assert(i < _data.size());
+        return _data[i];
+    }
     /// @brief 2D element access (mutable), row-major
-    double& operator()(size_t i, size_t j) { return _data[i * _cols + j]; }
+    double& operator()(size_t i, size_t j) {
+        assert(i < _rows && j < _cols);
+        return _data[i * _cols + j];
+    }
     /// @brief 2D element access (const), row-major
-    const double& operator()(size_t i, size_t j) const { return _data[i * _cols + j]; }
+    const double& operator()(size_t i, size_t j) const {
+        assert(i < _rows && j < _cols);
+        return _data[i * _cols + j];
+    }
     /// @brief 1D element access (mutable)
-    double& operator[](size_t i) { return _data[i]; }
+    double& operator[](size_t i) {
+        assert(i < _data.size());
+        return _data[i];
+    }
     /// @brief 1D element access (const)
-    const double& operator[](size_t i) const { return _data[i]; }
+    const double& operator[](size_t i) const {
+        assert(i < _data.size());
+        return _data[i];
+    }
 
     /// @brief Total number of elements
     size_t size() const { return _data.size(); }
-    /// @brief Number of rows (1 for 1D arrays)
+    /// @brief Number of rows (size for 1D arrays)
     size_t rows() const { return _rows; }
     /// @brief Number of columns (0 for 1D arrays)
     size_t cols() const { return _cols; }

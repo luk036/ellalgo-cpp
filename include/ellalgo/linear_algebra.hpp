@@ -7,8 +7,7 @@
  * specifically for the ellalgo library.
  */
 
-#ifndef LINEAR_ALGEBRA_HPP
-#define LINEAR_ALGEBRA_HPP
+#pragma once
 
 #include <cmath>
 #include <vector>
@@ -248,7 +247,7 @@ template <typename T> class Matrix2 {
      *
      * @return The number of columns in the Matrix2.
      */
-    size_t cols() const { return data[0].size(); }
+    size_t cols() const { return data.empty() ? 0 : data[0].size(); }
 
     /**
      * Multiplies the given Vector2 by the elements of this Matrix2.
@@ -273,5 +272,3 @@ template <typename T> class Matrix2 {
   private:
     std::vector<std::vector<T>> data;
 };
-
-#endif  // LINEAR_ALGEBRA_HPP
