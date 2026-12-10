@@ -40,7 +40,7 @@ namespace ellalgo {
         // One-time initialization of file logger
         static const auto logger = make_file_logger();
 
-        spdlog::info("EllAlgo message: {}", message);
+        spdlog::info("EllAlgo message: " + message);
     }
 
 }  // namespace ellalgo
