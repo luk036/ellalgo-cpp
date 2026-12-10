@@ -71,9 +71,9 @@ function enable_warnings()
     else
         set_warnings("all", "error")
         -- Termux/Android ships its libc++ headers under $PREFIX
+        add_cxflags("-Wno-unused-command-line-argument", {force = true})
         local prefix = os.getenv("PREFIX")
         if prefix then
-            add_cxflags("-Wno-unused-command-line-argument", {force = true})
             add_sysincludedirs(prefix .. "/include/c++/v1", {public = true})
         end
         -- Host-native tuning is opt-in: it makes binaries non-portable and builds
